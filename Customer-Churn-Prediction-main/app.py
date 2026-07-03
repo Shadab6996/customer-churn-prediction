@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import pandas as pd
 import joblib
@@ -105,8 +106,20 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# Load trained pipeline
-pipeline = joblib.load("churn_model.pkl")
+# Load trained pipeline (path resolved relative to this script's location,
+# so it works no matter what the working directory is on Streamlit Cloud)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "churn_model.pkl")
+
+if not os.path.exists(MODEL_PATH):
+    st.error(
+        f"Model file not found at: {MODEL_PATH}\n\n"
+        "Make sure churn_model.pkl is committed to the repo in the same "
+        "folder as app.py."
+    )
+    st.stop()
+
+pipeline = joblib.load(MODEL_PATH)
 
 # App Title
 st.title("📊 Customer Churn Prediction")
